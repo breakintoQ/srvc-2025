@@ -1,0 +1,17 @@
+server:
+  port: 8080
+
+spring:
+  application:
+    name: biz-admin-dish-new
+  datasource:
+    type: com.alibaba.druid.pool.DruidDataSource
+    driver-class-name: com.mysql.cj.jdbc.Driver
+    url: jdbc:mysql://mysql.default.svc.cluster.local:3306/servicecomp?useSSL=false&serverTimezone=Asia/Shanghai
+    username: root
+    password: root
+  jackson:
+    property-naming-strategy: SNAKE_CASE
+mybatis:
+  configuration:
+    map-underscore-to-camel-case: true

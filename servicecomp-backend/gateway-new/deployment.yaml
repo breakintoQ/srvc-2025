@@ -1,0 +1,106 @@
+# gateway-new Deployment — adapted from your product-service template
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: gateway-new                       # 与 Jenkinsfile 中 set-image 的名字保持一致
+  namespace: default                      # 如需放入其他命名空间请修改
+  labels:
+    project: servicecomp                  # 自定义项目标签
+    app: gateway-new
+spec:
+  replicas: 1                             # 启动两个副本，可按需调整
+  selector:
+    matchLabels:
+      project: servicecomp
+      app: gateway-new
+  template:
+    metadata:
+      labels:
+        project: servicecomp
+        app: gateway-new
+    spec:
+      imagePullSecrets:                   # 如果 Registry 需要认证就保留；否则可以删掉
+        - name: registry-pull-secret
+      containers:
+        - name: gateway-new
+          image: crpi-4rgy1r2qjbx7pp4s.cn-beijing.personal.cr.aliyuncs.com/servicecomp/gateway-new:latest
+          imagePullPolicy: IfNotPresent   # Jenkins 后续用 set-image 改 tag，无需每次都拉
+          ports:
+            - name: springboot
+              protocol: TCP
+              containerPort: 8080         # Spring Boot 默认端口；若已修改请同步
+            - name: http-sentinel # 新增：Sentinel 通信端口
+              protocol: TCP
+              containerPort: 8090
+          env:
+            - name: JAVA_OPTS
+              value: "-Xmx1g"             # JVM 参数示例，可改成 SPRING_PROFILES 等
+            # Nacos 注册中心示例（可按需开启）
+            # - name: SPRING_CLOUD_NACOS_DISCOVERY_SERVER-ADDR
+            #   value: "nacos-headless.default.svc.cluster.local:8848"
+          resources:
+            requests:
+              cpu: "100m"
+              memory: 256Mi
+            limits:
+              cpu: "500m"
+              memory: 1Gi
+          readinessProbe:                 # 直接用 TCP 探活，如需 HTTP 改 httpGet
+            tcpSocket:
+              port: 8080
+            initialDelaySeconds: 30
+            periodSeconds: 10
+          livenessProbe:
+            tcpSocket:
+              port: 8080
+            initialDelaySeconds: 30
+            periodSeconds: 10
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: gateway-new-svc      # Service 的名称，Ingress 将会引用这个名称
+  namespace: default    # 与您的 Deployment 命名空间保持一致
+  labels:
+    project: servicecomp
+    app: gateway-new
+spec:
+  selector:
+    project: servicecomp # 这必须与您 gateway-new Deployment template.metadata.labels 中的标签完全匹配
+    app: gateway-new
+  ports:
+    - name: http          # 端口名称，方便引用
+      protocol: TCP
+      port: 8080            # Service 暴露的端口，Ingress 将流量导向这个端口
+      targetPort: springboot # 目标端口，必须与 gateway-new Deployment 中 containerPort 的名称或数字匹配 (这里是 8080 对应的 'springboot' 命名端口)
+  type: ClusterIP         # 通常对于由 Ingress 暴露的服务使用 ClusterIP 即可
+
+---
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: gateway-new-ingress          # Ingress 规则的名称
+  namespace: default            # 与您的 Service 和 Deployment 命名空间保持一致
+  annotations:
+  # 根据您的 Ingress Controller (Nginx) 和需求添加注解
+  # 例如，如果需要重写路径 (通常 gateway-new 本身会处理路径，所以这里可能不需要)
+  # nginx.ingress.kubernetes.io/rewrite-target: /
+  # 如果需要更大的请求体大小
+  # nginx.ingress.kubernetes.io/proxy-body-size: "50m"
+  # 如果需要开启 CORS
+  # nginx.ingress.kubernetes.io/enable-cors: "true"
+  # nginx.ingress.kubernetes.io/cors-allow-methods: "PUT, GET, POST, OPTIONS, DELETE"
+  # nginx.ingress.kubernetes.io/cors-allow-origin: "*" # 谨慎使用 '*'
+spec:
+  ingressClassName: nginx       # 与您集群中 Ingress Controller 的类名一致
+  rules:
+    - host: gateway-new.servicecomp.com # 【重要】替换为您希望用于访问 gateway-new 的域名
+      http:
+        paths:
+          - path: /                   # 监听根路径下的所有请求
+            pathType: Prefix          # PathType 可以是 Prefix 或 Exact 或 ImplementationSpecific
+            backend:
+              service:
+                name: gateway-new-svc     # 指向您在第1步中创建的 Service 的名称
+                port:
+                  name: http          # 指向 gateway-new-svc 中定义的名为 'http' 的端口 (即 Service 的 80 端口)

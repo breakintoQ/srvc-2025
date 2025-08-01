@@ -1,0 +1,13 @@
+server:
+  port: 8080
+spring:
+  application:
+    name: mcp
+  jackson:
+    property-naming-strategy: SNAKE_CASE
+  ai:
+    mcp:
+      server:
+        name: mcp
+        version: 0.0.1
+

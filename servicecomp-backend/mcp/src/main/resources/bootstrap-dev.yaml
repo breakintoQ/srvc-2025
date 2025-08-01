@@ -1,0 +1,12 @@
+spring:
+#  main:
+#    web-application-type: reactive
+  cloud:
+    nacos:
+      server-addr: "nacos-headless.default.svc.cluster.local:8848"
+      discovery:
+        group: dev
+    sentinel:
+      transport:
+        dashboard: "sentinel-dashboard-svc.default.svc.cluster.local:8109"
+        port: 8090

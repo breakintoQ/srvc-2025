@@ -1,0 +1,24 @@
+{
+  "name": "srvc-frontend-1",
+  "private": true,
+  "version": "0.0.0",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview"
+  },
+  "dependencies": {
+    "axios": "^1.9.0",
+    "element-plus": "^2.9.9",
+    "pinia": "^3.0.2",
+    "vue-router": "^4.5.1",
+    "vue3-markdown-it": "^1.0.10"
+  },
+  "devDependencies": {
+    "@vitejs/plugin-vue": "^4.5.1",
+    "path": "^0.12.7",
+    "vite": "^5.2.8",
+    "vue": "^3.4.21"
+  }
+}

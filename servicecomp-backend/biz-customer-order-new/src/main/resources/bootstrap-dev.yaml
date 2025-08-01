@@ -1,0 +1,22 @@
+spring:
+  #监控限流
+  cloud:
+    nacos:
+      server-addr: "nacos-headless.default.svc.cluster.local:8848"
+      discovery:
+        group: dev
+      #配置中心
+#      config:
+#        server-addr: "nacos-headless.default.svc.cluster.local:8848"
+#        group: dev
+#        file-extension: yaml
+#        # 共享配置
+#        shared-configs:
+#          - data-id: application-dev.yaml
+#            group: dev
+    sentinel:
+      transport:
+        dashboard: "sentinel-dashboard-svc.default.svc.cluster.local:8109"
+        port: 8090
+  application:
+    name: biz-customer-order-new

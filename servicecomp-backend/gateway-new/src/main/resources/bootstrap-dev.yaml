@@ -1,0 +1,76 @@
+spring:
+  main:
+    web-application-type: reactive
+  cloud:
+    nacos:
+      server-addr: "nacos-headless.default.svc.cluster.local:8848"
+      discovery:
+        group: dev
+    sentinel:
+      transport:
+        dashboard: "sentinel-dashboard-svc.default.svc.cluster.local:8109"
+        port: 8090
+    gateway:
+      discovery:
+        locator:
+          enabled: true
+          lower-case-service-id: true
+      routes:
+        - id: consumer-service
+          uri: https://www.qq.com
+          predicates:
+            - Method=GET,POST
+            - Path=/consumer-service/**
+
+        - id: consumer
+          uri: lb://consumer
+          filters:
+            - StripPrefix=1
+          predicates:
+            - Method=GET,POST，PUT
+            - Path=/consumer/**
+
+        - id: mcp
+          uri: lb://mcp
+          filters:
+            - StripPrefix=1
+          predicates:
+            - Method=GET,POST
+            - Path=/mcp/**
+
+        - id: biz
+          uri: lb://biz
+          filters:
+            - StripPrefix=1
+          predicates:
+            - Method=GET,POST
+            - Path=/biz/**
+        - id: biz-auth-new
+          uri: lb://biz-auth-new
+          filters:
+            - StripPrefix=1
+          predicates:
+            - Method=GET,POST
+            - Path=/biz-auth-new/**
+        - id: biz-customer-order-new
+          uri: lb://biz-customer-order-new
+          filters:
+            - StripPrefix=1
+          predicates:
+            - Method=GET,POST
+            - Path=/biz-customer-order-new/**
+        - id: biz-customer-comment-new
+          uri: lb://biz-customer-comment-new
+          filters:
+            - StripPrefix=1
+          predicates:
+            - Method=GET,POST
+            - Path=/biz-customer-comment-new/**
+        - id: biz-customer-recommendation-new
+          uri: lb://biz-customer-recommendation-new
+          filters:
+            - StripPrefix=1
+          predicates:
+            - Method=GET,POST
+            - Path=/biz-customer-recommendation-new/**
+

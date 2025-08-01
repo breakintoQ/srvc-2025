@@ -1,0 +1,57 @@
+# biz-admin-order-new Deployment — adapted from your product-service template
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: biz-admin-order-new                       # 与 Jenkinsfile 中 set-image 的名字保持一致
+  namespace: default                      # 如需放入其他命名空间请修改
+  labels:
+    project: servicecomp                  # 自定义项目标签
+    app: biz-admin-order-new
+spec:
+  replicas: 1                             # 启动两个副本，可按需调整
+  selector:
+    matchLabels:
+      project: servicecomp
+      app: biz-admin-order-new
+  template:
+    metadata:
+      labels:
+        project: servicecomp
+        app: biz-admin-order-new
+    spec:
+      imagePullSecrets:                   # 如果 Registry 需要认证就保留；否则可以删掉
+        - name: registry-pull-secret
+      containers:
+        - name: biz-admin-order-new
+          image: crpi-4rgy1r2qjbx7pp4s.cn-beijing.personal.cr.aliyuncs.com/servicecomp/biz-admin-order-new:latest
+          imagePullPolicy: IfNotPresent   # Jenkins 后续用 set-image 改 tag，无需每次都拉
+          ports:
+            - name: springboot
+              protocol: TCP
+              containerPort: 8080         # Spring Boot 默认端口；若已修改请同步
+            - name: http-sentinel # 新增：Sentinel 通信端口
+              protocol: TCP
+              containerPort: 8090
+          env:
+            - name: JAVA_OPTS
+              value: "-Xmx1g"             # JVM 参数示例，可改成 SPRING_PROFILES 等
+            # Nacos 注册中心示例（可按需开启）
+            # - name: SPRING_CLOUD_NACOS_DISCOVERY_SERVER-ADDR
+            #   value: "nacos-headless.default.svc.cluster.local:8848"
+          resources:
+            requests:
+              cpu: "100m"
+              memory: 256Mi
+            limits:
+              cpu: "500m"
+              memory: 1Gi
+          readinessProbe:                 # 直接用 TCP 探活，如需 HTTP 改 httpGet
+            tcpSocket:
+              port: 8080
+            initialDelaySeconds: 30
+            periodSeconds: 10
+          livenessProbe:
+            tcpSocket:
+              port: 8080
+            initialDelaySeconds: 30
+            periodSeconds: 10

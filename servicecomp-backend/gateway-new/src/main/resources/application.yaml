@@ -1,0 +1,11 @@
+logging:
+  level:
+    root: info
+    cn:
+      hit: info
+    com:
+      alibaba: info
+    org:
+      springframework:
+        cloud:
+          gateway: info
